@@ -1,0 +1,292 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Registered player or admin profile with dual-bucket wallet balances",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "email": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 25 },
+        "ludoUsername": { "type": "string", "maxLength": 40 },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "depositBalance": { "type": "number" },
+        "winningBalance": { "type": "number" },
+        "matchesPlayed": { "type": "number" },
+        "matchesWon": { "type": "number" },
+        "isBanned": { "type": "boolean" },
+        "banReason": { "type": "string", "maxLength": 200 },
+        "lastTxId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "depositBalance", "winningBalance", "matchesPlayed", "matchesWon", "isBanned", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted admin allowlist record keyed by Firebase Auth UID",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "PlatformSettings": {
+      "title": "PlatformSettings",
+      "description": "Global platform configuration for payment mode, limits, commission, and banners",
+      "type": "object",
+      "properties": {
+        "paymentMode": { "type": "string", "enum": ["manual", "automatic"] },
+        "autoGatewayProvider": { "type": "string", "enum": ["custom_gateway"] },
+        "paymentMethods": { "type": "array" },
+        "minDeposit": { "type": "number" },
+        "maxDeposit": { "type": "number" },
+        "minWithdraw": { "type": "number" },
+        "maxWithdraw": { "type": "number" },
+        "commissionPercent": { "type": "number" },
+        "announcement": { "type": "string", "maxLength": 300 },
+        "announcementBn": { "type": "string", "maxLength": 300 },
+        "heroImageUrl": { "type": "string", "maxLength": 150000 },
+        "heroSlides": { "type": "array" },
+        "modeImages": { "type": "object" },
+        "maintenanceMode": { "type": "boolean" },
+        "supportWhatsapp": { "type": "string", "maxLength": 40 },
+        "supportTelegram": { "type": "string", "maxLength": 60 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["paymentMode", "autoGatewayProvider", "paymentMethods", "minDeposit", "maxDeposit", "minWithdraw", "maxWithdraw", "commissionPercent", "maintenanceMode", "updatedAt"]
+    },
+    "TournamentMatch": {
+      "title": "TournamentMatch",
+      "description": "Ludo tournament match listing without private room codes",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "matchCode": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "titleBn": { "type": "string", "maxLength": 100 },
+        "gameMode": { "type": "string", "enum": ["1v1", "4-Player", "Team 2v2", "Free Match", "Match List", "Special Match"] },
+        "entryFee": { "type": "number" },
+        "prizePool": { "type": "number" },
+        "runnerUpPrize": { "type": "number" },
+        "maxSlots": { "type": "number" },
+        "joinedCount": { "type": "number" },
+        "status": { "type": "string", "enum": ["upcoming", "live", "completed", "cancelled"] },
+        "scheduledAt": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "rules": { "type": "string", "maxLength": 1000 },
+        "rulesBn": { "type": "string", "maxLength": 1000 },
+        "winnerIds": { "type": "array" },
+        "winnerNames": { "type": "array" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "gameMode", "entryFee", "prizePool", "maxSlots", "joinedCount", "status", "scheduledAt", "createdBy", "createdAt", "updatedAt"]
+    },
+    "MatchRoomSecret": {
+      "title": "MatchRoomSecret",
+      "description": "Private room code and password readable only by joined players and admins",
+      "type": "object",
+      "properties": {
+        "roomCode": { "type": "string", "maxLength": 40 },
+        "roomPassword": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomCode", "updatedAt"]
+    },
+    "MatchPlayer": {
+      "title": "MatchPlayer",
+      "description": "Player registration and result submission inside a tournament match",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "ludoUsername": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "slotNumber": { "type": "number" },
+        "resultScreenshotUrl": { "type": "string", "maxLength": 200000 },
+        "resultStatus": { "type": "string", "enum": ["none", "submitted", "verified", "disputed"] },
+        "isWinner": { "type": "boolean" },
+        "prizeAwarded": { "type": "number" },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "ludoUsername", "slotNumber", "resultStatus", "isWinner", "prizeAwarded", "joinedAt"]
+    },
+    "TrxIdLock": {
+      "title": "TrxIdLock",
+      "description": "Unique transaction ID lock preventing duplicate deposit submissions",
+      "type": "object",
+      "properties": {
+        "trxId": { "type": "string", "minLength": 4, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "depositId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["trxId", "userId", "depositId", "createdAt"]
+    },
+    "DepositRequest": {
+      "title": "DepositRequest",
+      "description": "Wallet deposit request via manual TrxID or automatic gateway",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "method": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "mode": { "type": "string", "enum": ["manual", "automatic"] },
+        "amount": { "type": "number" },
+        "trxId": { "type": "string", "minLength": 4, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderNumber": { "type": "string", "maxLength": 30 },
+        "screenshotUrl": { "type": "string", "maxLength": 200000 },
+        "gatewayInvoiceId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "adminNote": { "type": "string", "maxLength": 200 },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "userName", "method", "mode", "amount", "trxId", "status", "createdAt", "updatedAt"]
+    },
+    "WithdrawalRequest": {
+      "title": "WithdrawalRequest",
+      "description": "Winning-balance withdrawal request",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "method": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "accountNumber": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "paid", "rejected"] },
+        "adminNote": { "type": "string", "maxLength": 200 },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "userName", "method", "accountNumber", "amount", "status", "createdAt", "updatedAt"]
+    },
+    "WalletTransaction": {
+      "title": "WalletTransaction",
+      "description": "Immutable financial ledger record for all wallet mutations",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "type": { "type": "string", "enum": ["deposit", "withdraw", "withdraw_refund", "match_entry", "match_win", "admin_credit", "admin_debit"] },
+        "walletBucket": { "type": "string", "enum": ["deposit", "winning", "mixed"] },
+        "amount": { "type": "number" },
+        "balanceAfter": { "type": "number" },
+        "description": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "referenceId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "type", "walletBucket", "amount", "balanceAfter", "description", "createdAt"]
+    },
+    "UserNotification": {
+      "title": "UserNotification",
+      "description": "User notification for match room codes, deposit approvals, and winnings",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "titleBn": { "type": "string", "maxLength": 100 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "messageBn": { "type": "string", "maxLength": 300 },
+        "type": { "type": "string", "enum": ["info", "wallet", "match", "win"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "title", "message", "type", "read", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable administrative action log",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "adminId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "adminEmail": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "action": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "targetType": { "type": "string", "enum": ["user", "match", "deposit", "withdrawal", "settings"] },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "details": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "adminId", "adminEmail", "action", "targetType", "targetId", "details", "createdAt"]
+    },
+    "UserJoinedMatch": {
+      "title": "UserJoinedMatch",
+      "description": "Index of tournament matches joined by the user",
+      "type": "object",
+      "properties": {
+        "matchId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "matchCode": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "gameMode": { "type": "string", "enum": ["1v1", "4-Player", "Team 2v2", "Free Match", "Match List", "Special Match"] },
+        "entryFee": { "type": "number" },
+        "prizePool": { "type": "number" },
+        "scheduledAt": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["matchId", "title", "gameMode", "entryFee", "prizePool", "scheduledAt", "joinedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profiles and wallet balances"
+    },
+    "/users/{userId}/joinedMatches/{matchId}": {
+      "schema": { "$ref": "#/entities/UserJoinedMatch" },
+      "description": "User joined tournament index"
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin role allowlist"
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/PlatformSettings" },
+      "description": "Platform payment, limit, and announcement settings"
+    },
+    "/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/TournamentMatch" },
+      "description": "Tournament matches"
+    },
+    "/matches/{matchId}/secret/{secretId}": {
+      "schema": { "$ref": "#/entities/MatchRoomSecret" },
+      "description": "Private room code and password for joined participants"
+    },
+    "/matches/{matchId}/players/{userId}": {
+      "schema": { "$ref": "#/entities/MatchPlayer" },
+      "description": "Joined players and match result submissions"
+    },
+    "/trxIds/{trxId}": {
+      "schema": { "$ref": "#/entities/TrxIdLock" },
+      "description": "Unique Transaction ID lock registry"
+    },
+    "/deposits/{depositId}": {
+      "schema": { "$ref": "#/entities/DepositRequest" },
+      "description": "Deposit requests"
+    },
+    "/withdrawals/{withdrawalId}": {
+      "schema": { "$ref": "#/entities/WithdrawalRequest" },
+      "description": "Withdrawal requests"
+    },
+    "/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/WalletTransaction" },
+      "description": "Immutable wallet transaction ledger"
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/UserNotification" },
+      "description": "User notifications"
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable admin audit logs"
+    }
+  }
+}

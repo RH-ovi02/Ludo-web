@@ -1,0 +1,6 @@
+{
+  "name": "LudoArena Pro",
+  "description": "Mobile-first Ludo tournament platform with dual-bucket wallet, manual & automatic payment gateway integration, live room codes, and full admin control panel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
